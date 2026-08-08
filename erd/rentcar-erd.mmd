@@ -1,0 +1,743 @@
+%% ============================================================
+%% RentCar SaaS — ERD (generated from prisma/schema.prisma)
+%% Regenerate with: npm run db:erd
+%% ============================================================
+erDiagram
+    User {
+String id PK
+String name
+String email
+String phone
+String passwordHash
+UserStatusEnum status
+DateTime emailVerifiedAt
+DateTime lastLoginAt
+Boolean isDeleted
+DateTime deletedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    Role {
+String id PK
+String name
+String description
+Boolean isSystem
+Boolean isActive
+RoleStatusEnum status
+DateTime createdAt
+DateTime updatedAt
+    }
+    Permission {
+String id PK
+String name
+String description
+String module
+String action
+DateTime createdAt
+DateTime updatedAt
+    }
+    UserRole {
+String id PK
+String userId
+String roleId
+DateTime createdAt
+    }
+    RolePermission {
+String id PK
+String roleId
+String permissionId
+DateTime createdAt
+    }
+    RefreshToken {
+String id PK
+String userId
+String tokenHash
+DateTime expiresAt
+DateTime revokedAt
+DateTime createdAt
+    }
+    Session {
+String id PK
+String userId
+String sessionTokenHash
+DateTime expiresAt
+DateTime lastActiveAt
+String ipAddress
+String userAgent
+IpSourceEnum deviceSource
+DateTime createdAt
+DateTime revokedAt
+    }
+    Otp {
+String id PK
+String userId
+OtpPurposeEnum purpose
+String codeHash
+DateTime expiresAt
+DateTime verifiedAt
+Int attemptCount
+DateTime createdAt
+    }
+    Profile {
+String id PK
+String userId
+DateTime dateOfBirth
+GenderEnum gender
+String profileImage
+VerificationStatusEnum verificationStatus
+String bio
+DateTime createdAt
+DateTime updatedAt
+    }
+    Address {
+String id PK
+String userId
+String addressLine1
+String addressLine2
+String city
+String state
+String country
+String postalCode
+Decimal latitude
+Decimal longitude
+String addressType
+Boolean isDefault
+DateTime createdAt
+DateTime updatedAt
+    }
+    Vendor {
+String id PK
+String vendorCode
+String companyName
+String legalName
+String email
+String phone
+String website
+String taxId
+String gstin
+VerificationStatusEnum verificationStatus
+Decimal commissionRate
+StatusEnum status
+Boolean isDeleted
+DateTime deletedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    VendorDocument {
+String id PK
+String vendorId
+String documentType
+String documentUrl
+DocumentStatusEnum status
+DateTime issuedAt
+DateTime expiresAt
+String remarks
+DateTime createdAt
+DateTime updatedAt
+    }
+    VendorBankAccount {
+String id PK
+String vendorId
+String accountHolder
+String bankName
+String accountNumber
+String ifscCode
+String swiftCode
+String currencyCode
+Boolean isDefault
+StatusEnum status
+DateTime createdAt
+DateTime updatedAt
+    }
+    City {
+String id PK
+String name
+String state
+String country
+String code
+Decimal latitude
+Decimal longitude
+StatusEnum status
+Boolean isDeleted
+DateTime deletedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    Location {
+String id PK
+String cityId
+String vendorId
+String name
+String address
+Decimal latitude
+Decimal longitude
+String locationType
+StatusEnum status
+Boolean isDeleted
+DateTime deletedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    Branch {
+String id PK
+String locationId
+String vendorId
+String name
+String address
+String phone
+String email
+String city
+Boolean isOperational
+StatusEnum status
+Boolean isDeleted
+DateTime deletedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    Car {
+String id PK
+String vendorId
+String branchId
+String registrationNumber
+String vin
+String brand
+String model
+String variant
+Int manufacturingYear
+FuelTypeEnum fuelType
+TransmissionEnum transmission
+Int seatingCapacity
+CarStatusEnum status
+Int odometer
+DateTime createdAt
+DateTime updatedAt
+Boolean isDeleted
+DateTime deletedAt
+    }
+    CarImage {
+String id PK
+String carId
+String imageUrl
+Int sortOrder
+Boolean isPrimary
+String altText
+DateTime createdAt
+    }
+    CarFeature {
+String id PK
+String carId
+String name
+String iconKey
+    }
+    CarPricing {
+String id PK
+String carId
+Decimal hourlyPrice
+Decimal dailyPrice
+Decimal weeklyPrice
+Decimal monthlyPrice
+Decimal extraHourPrice
+Decimal extraKmPrice
+Decimal securityDeposit
+String currencyCode
+DateTime effectiveFrom
+DateTime effectiveTo
+StatusEnum status
+DateTime createdAt
+DateTime updatedAt
+    }
+    CarAvailability {
+String id PK
+String carId
+DateTime date
+DateTime startTime
+DateTime endTime
+AvailabilityStatusEnum status
+String reason
+DateTime createdAt
+DateTime updatedAt
+    }
+    CarDocument {
+String id PK
+String carId
+String documentType
+String documentUrl
+DateTime issueDate
+DateTime expiryDate
+VerificationStatusEnum verificationStatus
+DateTime createdAt
+DateTime updatedAt
+    }
+    CarInsurance {
+String id PK
+String carId
+String provider
+String policyNumber
+String coverageType
+DateTime startDate
+DateTime expiryDate
+String documentUrl
+DocumentStatusEnum status
+DateTime createdAt
+DateTime updatedAt
+    }
+    Maintenance {
+String id PK
+String carId
+String maintenanceType
+String description
+DateTime scheduledAt
+DateTime startedAt
+DateTime completedAt
+Decimal cost
+String currencyCode
+Int odometer
+StatusEnum status
+DateTime createdAt
+DateTime updatedAt
+    }
+    FuelLog {
+String id PK
+String carId
+FuelTypeEnum fuelType
+Decimal quantity
+Decimal cost
+String currencyCode
+Int odometer
+DateTime recordedAt
+String createdBy
+DateTime createdAt
+    }
+    GpsDevice {
+String id PK
+String carId
+String deviceId
+String provider
+StatusEnum status
+Decimal lastLatitude
+Decimal lastLongitude
+DateTime lastSeenAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    Booking {
+String id PK
+String bookingNumber
+String userId
+String vendorId
+String carId
+String pickupLocationId
+String dropoffLocationId
+DateTime startAt
+DateTime endAt
+Decimal subtotal
+Decimal tax
+Decimal discount
+Decimal securityDeposit
+Decimal totalAmount
+String currencyCode
+BookingStatusEnum status
+PaymentStatusEnum paymentStatus
+Decimal vendorCommision
+DateTime createdAt
+DateTime updatedAt
+    }
+    BookingItem {
+String id PK
+String bookingId
+String carId
+String itemType
+Int quantity
+Decimal unitPrice
+String currencyCode
+Decimal subtotal
+DateTime createdAt
+    }
+    BookingStatusHistory {
+String id PK
+String bookingId
+BookingStatusEnum fromStatus
+BookingStatusEnum toStatus
+String changedBy
+String reason
+DateTime createdAt
+    }
+    TripHistory {
+String id PK
+String bookingId
+DateTime startTime
+DateTime endTime
+Int startOdometer
+Int endOdometer
+Decimal startFuel
+Decimal endFuel
+Decimal distance
+Int actualDistance
+StatusEnum tripStatus
+DateTime createdAt
+DateTime updatedAt
+    }
+    TripExtension {
+String id PK
+String bookingId
+String requestedBy
+DateTime oldEndTime
+DateTime newEndTime
+Decimal additionalAmount
+String currencyCode
+StatusEnum status
+String approvedBy
+DateTime createdAt
+DateTime updatedAt
+    }
+    TripPhoto {
+String id PK
+String tripId
+String photoType
+String imageUrl
+DateTime capturedAt
+String uploadedBy
+DateTime createdAt
+    }
+    TripDamage {
+String id PK
+String tripId
+String damageType
+String description
+Decimal amount
+String currencyCode
+String photoUrl
+StatusEnum status
+DateTime reportedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    Payment {
+String id PK
+String bookingId
+String userId
+Decimal amount
+String currencyCode
+PaymentMethodEnum paymentMethod
+String provider
+PaymentStatusEnum status
+String transactionReference
+DateTime paidAt
+DateTime failedAt
+String failureReason
+DateTime createdAt
+DateTime updatedAt
+    }
+    Refund {
+String id PK
+String paymentId
+String bookingId
+Decimal amount
+String currencyCode
+String reason
+RefundStatusEnum status
+String providerReference
+DateTime processedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    Wallet {
+String id PK
+String userId
+Decimal balance
+String currencyCode
+WalletStatusEnum status
+DateTime createdAt
+DateTime updatedAt
+    }
+    WalletTransaction {
+String id PK
+String walletId
+WalletTransactionTypeEnum type
+Decimal amount
+Decimal balanceBefore
+Decimal balanceAfter
+WalletReferenceTypeEnum referenceType
+String referenceId
+String description
+DateTime createdAt
+    }
+    Coupon {
+String id PK
+String code
+DiscountTypeEnum discountType
+Decimal discountValue
+Decimal minimumBookingAmount
+Decimal maximumDiscount
+DateTime startDate
+DateTime endDate
+Int usageLimit
+Int perUserLimit
+CouponStatusEnum status
+Boolean isDeleted
+DateTime deletedAt
+DateTime createdAt
+DateTime updatedAt
+    }
+    CouponUsage {
+String id PK
+String couponId
+String userId
+String bookingId
+Decimal discountAmount
+DateTime usedAt
+    }
+    Invoice {
+String id PK
+String invoiceNumber
+String bookingId
+String userId
+String vendorId
+Decimal subtotal
+Decimal tax
+Decimal discount
+Decimal total
+String currencyCode
+InvoiceStatusEnum status
+DateTime invoiceDate
+DateTime dueDate
+DateTime createdAt
+DateTime updatedAt
+    }
+    Review {
+String id PK
+String userId
+String bookingId
+String carId
+Int rating
+String comment
+ReviewStatusEnum status
+DateTime createdAt
+DateTime updatedAt
+    }
+    RatingSummary {
+String id PK
+String carId
+String vendorId
+Decimal average
+Int count
+DateTime createdAt
+DateTime updatedAt
+    }
+    Notification {
+String id PK
+String userId
+String type
+String title
+String message
+NotificationChannelEnum channel
+NotificationStatusEnum status
+DateTime readAt
+DateTime sentAt
+DateTime createdAt
+    }
+    SupportTicket {
+String id PK
+String ticketNumber
+String userId
+TicketCategoryEnum category
+TicketPriorityEnum priority
+String subject
+String description
+TicketStatusEnum status
+String assignedTo
+DateTime createdAt
+DateTime updatedAt
+    }
+    SupportMessage {
+String id PK
+String ticketId
+String senderId
+String message
+String attachmentUrl
+Boolean isStaff
+DateTime createdAt
+    }
+    Setting {
+String id PK
+String key
+String value
+String type
+String group
+Boolean isPublic
+Boolean isActive
+DateTime createdAt
+DateTime updatedAt
+    }
+    ActivityLog {
+String id PK
+String userId
+String action
+String module
+String entity
+String entityId
+String metadata
+String ipAddress
+String userAgent
+DateTime createdAt
+    }
+    AuditLog {
+String id PK
+String userId
+String action
+String module
+String entity
+String entityId
+String result
+String metadata
+String requestId
+String ipAddress
+String userAgent
+DateTime createdAt
+    }
+    Report {
+String id PK
+String reportName
+String reportType
+DateTime fromDate
+DateTime toDate
+StatusEnum status
+String statusMessage
+String fileUrl
+String createdBy
+DateTime createdAt
+DateTime updatedAt
+    }
+    DailyMetric {
+String id PK
+DateTime metricDate
+Int bookingsCount
+Decimal revenueAmount
+Int activeCars
+Int totalTrips
+Decimal totalDistance
+Int newCustomers
+Decimal utilizationRate
+DateTime createdAt
+DateTime updatedAt
+    }
+    User ||--o{ Profile : "profile"
+    User }o--o{ Address : "addresses"
+    User }o--o{ RefreshToken : "refreshTokens"
+    User }o--o{ Session : "sessions"
+    User }o--o{ Otp : "otps"
+    User }o--o{ UserRole : "roles"
+    User }o--o{ Notification : "notifications"
+    User }o--o{ SupportTicket : "supportTickets"
+    User }o--o{ SupportTicket : "assignedTickets"
+    User }o--o{ ActivityLog : "activityLogs"
+    User }o--o{ AuditLog : "auditLogs"
+    User }o--o{ Review : "ratings"
+    User }o--o{ TripExtension : "tripsRequested"
+    User }o--o{ TripExtension : "tripsApproved"
+    User ||--o{ Wallet : "wallet"
+    User }o--o{ Booking : "bookings"
+    User }o--o{ Payment : "payments"
+    User }o--o{ CouponUsage : "couponUsages"
+    User }o--o{ Invoice : "invoices"
+    User }o--o{ SupportMessage : "supportMessages"
+    Role }o--o{ UserRole : "users"
+    Role }o--o{ RolePermission : "permissions"
+    Permission }o--o{ RolePermission : "roles"
+    UserRole ||--o{ User : "user"
+    UserRole ||--o{ Role : "role"
+    RolePermission ||--o{ Role : "role"
+    RolePermission ||--o{ Permission : "permission"
+    RefreshToken ||--o{ User : "user"
+    Session ||--o{ User : "user"
+    Otp ||--o{ User : "user"
+    Profile ||--o{ User : "user"
+    Address ||--o{ User : "user"
+    Vendor }o--o{ VendorDocument : "documents"
+    Vendor }o--o{ VendorBankAccount : "bankAccounts"
+    Vendor }o--o{ Car : "cars"
+    Vendor }o--o{ Branch : "branches"
+    Vendor }o--o{ Booking : "bookings"
+    Vendor }o--o{ Invoice : "invoices"
+    Vendor }o--o{ Location : "locations"
+    VendorDocument ||--o{ Vendor : "vendor"
+    VendorBankAccount ||--o{ Vendor : "vendor"
+    City }o--o{ Location : "locations"
+    Location ||--o{ City : "city"
+    Location ||--o{ Vendor : "vendor"
+    Location }o--o{ Branch : "branches"
+    Branch ||--o{ Location : "location"
+    Branch ||--o{ Vendor : "vendor"
+    Branch }o--o{ Car : "cars"
+    Car ||--o{ Vendor : "vendor"
+    Car ||--o{ Branch : "branch"
+    Car }o--o{ CarImage : "images"
+    Car }o--o{ CarFeature : "features"
+    Car }o--o{ CarPricing : "pricings"
+    Car }o--o{ CarAvailability : "availabilities"
+    Car }o--o{ CarDocument : "documents"
+    Car }o--o{ CarInsurance : "insurances"
+    Car }o--o{ Maintenance : "maintenance"
+    Car }o--o{ FuelLog : "fuelLogs"
+    Car }o--o{ GpsDevice : "gpsDevices"
+    Car }o--o{ Booking : "bookings"
+    Car }o--o{ BookingItem : "BookingItem"
+    Car }o--o{ Review : "Review"
+    CarImage ||--o{ Car : "car"
+    CarFeature ||--o{ Car : "car"
+    CarPricing ||--o{ Car : "car"
+    CarAvailability ||--o{ Car : "car"
+    CarDocument ||--o{ Car : "car"
+    CarInsurance ||--o{ Car : "car"
+    Maintenance ||--o{ Car : "car"
+    FuelLog ||--o{ Car : "car"
+    GpsDevice ||--o{ Car : "car"
+    Booking ||--o{ User : "user"
+    Booking ||--o{ Vendor : "vendor"
+    Booking ||--o{ Car : "car"
+    Booking }o--o{ BookingItem : "items"
+    Booking }o--o{ Payment : "payments"
+    Booking }o--o{ Refund : "refunds"
+    Booking }o--o{ Invoice : "invoices"
+    Booking }o--o{ TripHistory : "trips"
+    Booking }o--o{ TripExtension : "extensions"
+    Booking }o--o{ CouponUsage : "couponUsages"
+    Booking }o--o{ Review : "reviews"
+    Booking }o--o{ BookingStatusHistory : "statusHistory"
+    BookingItem ||--o{ Booking : "booking"
+    BookingItem ||--o{ Car : "car"
+    BookingStatusHistory ||--o{ Booking : "booking"
+    TripHistory ||--o{ Booking : "booking"
+    TripHistory }o--o{ TripPhoto : "photos"
+    TripHistory }o--o{ TripDamage : "damages"
+    TripExtension ||--o{ Booking : "booking"
+    TripExtension ||--o{ User : "requestedByUser"
+    TripExtension ||--o{ User : "approvedByUser"
+    TripPhoto ||--o{ TripHistory : "trip"
+    TripDamage ||--o{ TripHistory : "trip"
+    Payment ||--o{ Booking : "booking"
+    Payment ||--o{ User : "user"
+    Payment }o--o{ Refund : "refunds"
+    Refund ||--o{ Payment : "payment"
+    Refund ||--o{ Booking : "booking"
+    Wallet ||--o{ User : "user"
+    Wallet }o--o{ WalletTransaction : "transactions"
+    WalletTransaction ||--o{ Wallet : "wallet"
+    Coupon }o--o{ CouponUsage : "usages"
+    CouponUsage ||--o{ Coupon : "coupon"
+    CouponUsage ||--o{ User : "user"
+    CouponUsage ||--o{ Booking : "booking"
+    Invoice ||--o{ Booking : "booking"
+    Invoice ||--o{ User : "user"
+    Invoice ||--o{ Vendor : "vendor"
+    Review ||--o{ User : "user"
+    Review ||--o{ Booking : "booking"
+    Review ||--o{ Car : "car"
+    Notification ||--o{ User : "user"
+    SupportTicket ||--o{ User : "user"
+    SupportTicket ||--o{ User : "assignee"
+    SupportTicket }o--o{ SupportMessage : "messages"
+    SupportMessage ||--o{ SupportTicket : "ticket"
+    SupportMessage ||--o{ User : "sender"
+    ActivityLog ||--o{ User : "user"
+    AuditLog ||--o{ User : "user"

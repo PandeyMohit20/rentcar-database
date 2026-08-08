@@ -1,0 +1,44 @@
+{
+  "name": "rentcar-database",
+  "version": "1.0.0",
+  "description": "RentCar SaaS platform — single source of truth for all database structures. Prisma schema, migrations, seed data, ERD, indexes, constraints and database documentation.",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio",
+    "db:seed": "node prisma/seed.js",
+    "db:reset": "node scripts/validate-db.js --warn-dangerous-reset && prisma migrate reset --force",
+    "db:format": "prisma format",
+    "db:validate": "node scripts/validate-db.js",
+    "db:erd": "node scripts/generate-erd.js",
+    "db:test": "node --test tests/database.test.js",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "keywords": [
+    "rentcar",
+    "saas",
+    "mysql",
+    "prisma",
+    "database",
+    "orm"
+  ],
+  "author": "RentCar Platform",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "dotenv": "^16.4.5",
+    "prisma": "^5.22.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "prettier": "^3.3.3"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  }
+}
