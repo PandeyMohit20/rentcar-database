@@ -634,8 +634,8 @@ model Car {
   fuelLogs       FuelLog[]
   gpsDevices     GpsDevice[]
   bookings       Booking[]
-  BookingItem    BookingItem[]
-  Review         Review[]
+  bookingItems   BookingItem[]
+  reviews        Review[]
 
   @@index([vendorId])
   @@index([branchId])
@@ -694,6 +694,8 @@ model CarPricing {
   car Car @relation(fields: [carId], references: [id], onDelete: Cascade)
 
   @@index([carId, status])
+  @@index([effectiveFrom, effectiveTo])
+  @@index([currencyCode])
   @@map("car_pricing")
 }
 
@@ -714,6 +716,7 @@ model CarAvailability {
   @@index([carId])
   @@index([date])
   @@index([status])
+  @@index([date, status])
   @@map("car_availability")
 }
 
@@ -1202,6 +1205,7 @@ model Notification {
   @@index([userId])
   @@index([userId, readAt])
   @@index([createdAt])
+  @@index([status, createdAt])
   @@map("notifications")
 }
 
@@ -1227,6 +1231,7 @@ model SupportTicket {
   @@index([status])
   @@index([priority])
   @@index([createdAt])
+  @@index([assignedTo, status])
   @@map("support_tickets")
 }
 
@@ -1283,6 +1288,7 @@ model ActivityLog {
   @@index([action])
   @@index([module])
   @@index([createdAt])
+  @@index([entity, entityId])
   @@map("activity_logs")
 }
 
@@ -1306,6 +1312,8 @@ model AuditLog {
   @@index([action])
   @@index([module])
   @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([requestId])
   @@map("audit_logs")
 }
 

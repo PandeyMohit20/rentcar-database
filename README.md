@@ -4,8 +4,10 @@
 platform: Prisma schema, migrations, seed data, ERD, indexes, constraints, and
 database documentation.
 
-> **Phase 17.** This repository builds the database foundation only. It does not
-> implement backend APIs, frontend, admin, payments, or deployment.
+> **Phases 17–18.** This repository builds and hardens the database foundation only.
+> It does not implement backend APIs, frontend, admin, payments, or deployment.
+> Phase 18 adds business-integrity enforcement, additional indexes, validation,
+> tests, and hardening documentation.
 
 ---
 
@@ -104,7 +106,8 @@ npm run prisma:generate   # generate client
 npm run prisma:migrate    # migrate dev
 ```
 
-The initial migration is `initial_schema`.
+Migrations: `initial_schema` (initial foundation) and `hardening` (Phase 18 —
+additive indexes for business-integrity and high-frequency queries).
 
 ## Seed
 
@@ -132,6 +135,17 @@ See `documentation/`:
 - `constraints.md`
 - `relationships.md`
 - `tables.md`
+- `phase-18-database-audit.md` — Phase 18 hardening audit
+- `booking-concurrency.md` — double-booking protection
+- `wallet-integrity.md` — immutable wallet ledger
+- `audit-log-policy.md` — append-only audit policy
+- `data-retention.md` — retention classes & handling
+- `database-security.md` — security & secrets handling
+- `transaction-strategy.md` — ACID transaction patterns
+- `concurrency-strategy.md` — locking & uniqueness strategy
+- `index-analysis.md` — reasoning behind each index
+- `performance-analysis.md` — high-volume performance plan
+- `production-readiness.md` — production checklist & remaining work
 
 ## Development Workflow
 

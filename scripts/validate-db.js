@@ -38,6 +38,45 @@ const EXPECTED_TABLES = [
   'settings', 'activity_logs', 'audit_logs', 'reports', 'daily_metrics',
 ];
 
+// Critical indexes that must exist for high-frequency query patterns.
+// Format: [table, indexName]
+const EXPECTED_INDEXES = [
+  ['users', 'users_email_key'],
+  ['users', 'users_phone_idx'],
+  ['users', 'users_status_idx'],
+  ['cars', 'cars_registration_number_key'],
+  ['cars', 'cars_vendor_id_idx'],
+  ['cars', 'cars_branch_id_idx'],
+  ['cars', 'cars_status_idx'],
+  ['car_availability', 'car_availability_car_id_date_key'],
+  ['bookings', 'bookings_booking_number_key'],
+  ['bookings', 'bookings_user_id_idx'],
+  ['bookings', 'bookings_car_id_idx'],
+  ['bookings', 'bookings_vendor_id_idx'],
+  ['bookings', 'bookings_status_idx'],
+  ['bookings', 'bookings_start_at_idx'],
+  ['bookings', 'bookings_end_at_idx'],
+  ['payments', 'payments_booking_id_idx'],
+  ['payments', 'payments_status_idx'],
+  ['refunds', 'refunds_payment_id_idx'],
+  ['wallet_transactions', 'wallet_transactions_wallet_id_idx'],
+  ['notifications', 'notifications_user_id_idx'],
+  ['notifications', 'notifications_user_id_read_at_idx'],
+  ['support_tickets', 'support_tickets_user_id_idx'],
+  ['support_tickets', 'support_tickets_status_idx'],
+  ['audit_logs', 'audit_logs_user_id_idx'],
+  ['audit_logs', 'audit_logs_created_at_idx'],
+  ['audit_logs', 'audit_logs_entity_entity_id_idx'],
+  ['coupons', 'coupons_code_key'],
+  ['invoices', 'invoices_invoice_number_key'],
+  ['user_roles', 'user_roles_user_id_role_id_key'],
+  ['role_permissions', 'role_permissions_role_id_permission_id_key'],
+  ['car_pricing', 'car_pricing_effective_from_effective_to_idx'],
+  ['car_availability', 'car_availability_date_status_idx'],
+  ['support_tickets', 'support_tickets_assigned_to_status_idx'],
+  ['notifications', 'notifications_status_created_at_idx'],
+];
+
 const results = [];
 function check(name, ok, detail = '') {
   results.push({ name, ok, detail });
@@ -100,6 +139,24 @@ async function main() {
     check('Seed sanity (permissions)', permCount > 0, `${permCount} permissions`);
   } catch (err) {
     check('Seed sanity', false, err.message);
+    missing++;
+  }
+
+  // 5. Required indexes exist (query INFORMATION_SCHEMA.STATISTICS)
+  try {
+    const indexRows = await prisma.$queryRawUnsafe(
+      `SELECT TABLE_NAME, INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS
+       WHERE TABLE_SCHEMA = DATABASE()`
+    );
+    const present = new Set(indexRows.map((r) => `${r.TABLE_NAME}.${r.INDEX_NAME}`));
+    for (const [table, index] of EXPECTED_INDEXES) {
+      const key = `${table}.${index}`;
+      const ok = present.has(key);
+      check(`Index ${table}.${index}`, ok);
+      if (!ok) missing++;
+    }
+  } catch (err) {
+    check('Index verification query', false, err.message.split('\n')[0]);
     missing++;
   }
 

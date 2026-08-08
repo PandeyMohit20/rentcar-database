@@ -253,6 +253,182 @@ test('Audit Log', async () => {
   assert.ok(created.auditLog.id);
 });
 
+// ============================================================
+// PHASE 18 — INTEGRITY & BUSINESS RULE TESTS
+// ============================================================
+
+test('Duplicate email prevention', async () => {
+  await assert.rejects(
+    prisma.user.create({
+      data: {
+        name: 'Duplicate',
+        email: `customer-${token}@rentcar.test`,
+        passwordHash: 'x',
+        status: 'active',
+      },
+    }),
+    /Unique constraint|unique/i
+  );
+});
+
+test('Duplicate car registration prevention', async () => {
+  await assert.rejects(
+    prisma.car.create({
+      data: {
+        vendorId: created.vendor.id,
+        branchId: created.branch.id,
+        registrationNumber: `REG-${token}`,
+        brand: 'Honda',
+        model: 'Civic',
+        manufacturingYear: 2021,
+        status: 'available',
+      },
+    }),
+    /Unique constraint|unique/i
+  );
+});
+
+test('Duplicate booking number prevention', async () => {
+  await assert.rejects(
+    prisma.booking.create({
+      data: {
+        bookingNumber: `BK-${token}`,
+        userId: created.user.id,
+        vendorId: created.vendor.id,
+        carId: created.car.id,
+        startAt: new Date('2026-02-01T10:00:00Z'),
+        endAt: new Date('2026-02-03T10:00:00Z'),
+        subtotal: 1000,
+        totalAmount: 1000,
+        status: 'PENDING',
+      },
+    }),
+    /Unique constraint|unique/i
+  );
+});
+
+test('Duplicate coupon prevention', async () => {
+  await assert.rejects(
+    prisma.coupon.create({
+      data: { code: `SAVE-${token}`, discountType: 'percentage', discountValue: 5 },
+    }),
+    /Unique constraint|unique/i
+  );
+});
+
+test('Invalid foreign key (booking -> missing car)', async () => {
+  await assert.rejects(
+    prisma.booking.create({
+      data: {
+        bookingNumber: `BK-INVALID-${token}`,
+        userId: created.user.id,
+        vendorId: created.vendor.id,
+        carId: '00000000-0000-0000-0000-000000000000',
+        startAt: new Date('2026-03-01T10:00:00Z'),
+        endAt: new Date('2026-03-03T10:00:00Z'),
+        subtotal: 1000,
+        totalAmount: 1000,
+        status: 'PENDING',
+      },
+    }),
+    /Foreign key|constraint|Cannot connect/i
+  );
+});
+
+test('Rating column enforces TinyInt range', async () => {
+  // The RatingSummary/Review `rating` is a @db.TinyInt (signed, -128..127).
+  // Values within 1..5 are valid; values outside the signed TinyInt range are
+  // rejected by MySQL. The strict 1..5 business rule is enforced at the
+  // application layer (backend), not by the database.
+  // Here we verify the DB rejects a value outside the signed TinyInt range.
+  await assert.rejects(
+    prisma.review.create({
+      data: {
+        userId: created.user.id,
+        bookingId: created.booking.id,
+        carId: created.car.id,
+        rating: 300,
+        comment: 'out of tinyint range',
+      },
+    }),
+    /Out of range|Data too long|constraint/i
+  );
+  // Verify a valid rating (1..5) is accepted.
+  const valid = await prisma.review.create({
+    data: {
+      userId: created.user.id,
+      bookingId: created.booking.id,
+      carId: created.car.id,
+      rating: 5,
+      comment: 'valid rating',
+    },
+  });
+  assert.ok(valid.id);
+  await prisma.review.delete({ where: { id: valid.id } });
+});
+
+test('Financial Decimal values preserved', async () => {
+  const payment = await prisma.payment.create({
+    data: {
+      bookingId: created.booking.id,
+      userId: created.user.id,
+      amount: 1234.56,
+      paymentMethod: 'wallet',
+      status: 'pending',
+      transactionReference: `TXN-DEC-${token}`,
+    },
+  });
+  const fetched = await prisma.payment.findUnique({ where: { id: payment.id } });
+  // Decimal round-trips; compare numerically.
+  assert.ok(Number(fetched.amount) === 1234.56);
+  await prisma.refund.deleteMany({ where: { paymentId: payment.id } });
+  await prisma.payment.delete({ where: { id: payment.id } });
+});
+
+test('Role-permission uniqueness', async () => {
+  await assert.rejects(
+    prisma.rolePermission.create({
+      data: { roleId: created.role.id, permissionId: created.permission.id },
+    }),
+    /Unique constraint|unique/i
+  );
+});
+
+test('User-role uniqueness', async () => {
+  // Ensure a role exists that is already assigned to the user.
+  const ur = await prisma.userRole.create({
+    data: { userId: created.user.id, roleId: created.role.id },
+  });
+  await assert.rejects(
+    prisma.userRole.create({
+      data: { userId: created.user.id, roleId: created.role.id },
+    }),
+    /Unique constraint|unique/i
+  );
+  await prisma.userRole.delete({ where: { id: ur.id } });
+});
+
+test('Historical record protection (audit log not cascade-deleted on user delete)', async () => {
+  // Audit logs reference user with onDelete: SetNull. Deleting the user must
+  // NOT delete the audit log; the user reference becomes null.
+  const tempUser = await prisma.user.create({
+    data: {
+      name: 'Temp',
+      email: `temp-${token}@rentcar.test`,
+      passwordHash: 'x',
+      status: 'active',
+    },
+  });
+  const audit = await prisma.auditLog.create({
+    data: { userId: tempUser.id, action: 'read', module: 'test', metadata: `hist-${token}` },
+  });
+  await prisma.user.delete({ where: { id: tempUser.id } });
+  const stillThere = await prisma.auditLog.findUnique({ where: { id: audit.id } });
+  assert.ok(stillThere, 'audit log must survive user deletion');
+  assert.strictEqual(stillThere.userId, null, 'user reference should be set to null');
+  await prisma.auditLog.delete({ where: { id: audit.id } });
+});
+
 test('teardown: delete created test records', async () => {
   // Financial/historical records intentionally NOT cascade-deleted by design;
   // this cleanup removes the test fixtures in dependency-safe order.
